@@ -805,7 +805,7 @@ function renderDashboard() {
       <span style="font-size:12px;color:var(--accent);font-weight:600;">${fmtRp(v)}</span>
     </div>`).join('') || '<div style="color:var(--muted2);font-size:13px;padding-top:8px;">Belum ada data</div>';
 
-  const recent = [...data.transaksi].sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)).slice(0,8);
+  const recent = [...data.transaksi].sort((a,b)=>{const ta=a.timestamp||new Date(a.date).getTime();const tb=b.timestamp||new Date(b.date).getTime();return tb-ta;}).slice(0,8);
   document.getElementById('dash-trx').innerHTML = recent.map(t=>`
     <tr>
       <td>${fmtDate(t.date)}</td>
@@ -912,7 +912,11 @@ function hitungFeeManual() {
 // TRANSAKSI
 // ═══════════════════════════════════════════════
 function renderTrx() {
-  let list = [...data.transaksi].sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));
+  let list = [...data.transaksi].sort((a,b)=>{
+    const ta = a.timestamp || new Date(a.date).getTime();
+    const tb = b.timestamp || new Date(b.date).getTime();
+    return tb - ta;
+  });
   const q = (document.getElementById('trx-search')?.value||'').toLowerCase();
   const jenis = document.getElementById('trx-filter-jenis')?.value||'';
   const cat = document.getElementById('trx-filter-cat')?.value||'';
@@ -923,7 +927,7 @@ function renderTrx() {
   document.getElementById('trx-body').innerHTML = list.map(t=>`
     <tr class="${selectedTrx.has(t.id)?'selected':''}">
       <td><input type="checkbox" ${selectedTrx.has(t.id)?'checked':''} onchange="toggleSelect('${t.id}',this)"></td>
-      <td style="white-space:nowrap;font-size:12px;">${fmtDatetime(t.timestamp)||fmtDate(t.date)}</td>
+      <td style="white-space:nowrap;font-size:12px;">${t.timestamp ? fmtDatetime(t.timestamp) : fmtDate(t.date)}</td>
       <td style="max-width:160px;">${t.desc}</td>
       <td><span class="badge ${t.kategori==='Voucher Internet'?'purple':'blue'}">${t.kategori}</span></td>
       <td><span class="badge ${t.jenis==='Pemasukan'?'green':'red'}">${t.jenis}</span></td>
@@ -1216,7 +1220,7 @@ function renderPelanggan() {
   document.getElementById('cust-body').innerHTML = data.pelanggan.map(c=>{
     const trx = data.transaksi.filter(t=>t.customer && t.customer.toLowerCase()===c.name.toLowerCase() && t.jenis==='Pemasukan');
     const total = trx.reduce((s,t)=>s+t.nominal,0);
-    const last = trx.sort((a,b)=>(b.timestamp||0)-(a.timestamp||0))[0];
+    const last = trx.sort((a,b)=>{const ta=a.timestamp||new Date(a.date).getTime();const tb=b.timestamp||new Date(b.date).getTime();return tb-ta;})[0];
     return `<tr>
       <td style="font-weight:600;">${c.name}</td>
       <td style="color:var(--muted);">${c.phone||'-'}</td>
@@ -1395,9 +1399,9 @@ function renderLaporan(period) {
   list.filter(t=>t.jenis==='Pengeluaran').forEach(t=>{if(!catsK[t.kategori])catsK[t.kategori]={count:0,total:0};catsK[t.kategori].count++;catsK[t.kategori].total+=t.nominal;});
   document.getElementById('lap-keluar').innerHTML = Object.entries(catsK).sort((a,b)=>b[1].total-a[1].total).map(([k,v])=>`<tr><td>${k}</td><td>${v.count}</td><td style="color:var(--red);font-weight:700;">${fmtRp(v.total)}</td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--muted2);padding:14px;">Tidak ada</td></tr>';
 
-  document.getElementById('lap-detail').innerHTML = [...list].sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)).map(t=>`
+  document.getElementById('lap-detail').innerHTML = [...list].sort((a,b)=>{const ta=a.timestamp||new Date(a.date).getTime();const tb=b.timestamp||new Date(b.date).getTime();return tb-ta;}).map(t=>`
     <tr>
-      <td style="font-size:12px;white-space:nowrap;">${fmtDatetime(t.timestamp)||fmtDate(t.date)}</td>
+      <td style="font-size:12px;white-space:nowrap;">${t.timestamp ? fmtDatetime(t.timestamp) : fmtDate(t.date)}</td>
       <td>${t.desc}</td>
       <td><span class="badge blue">${t.kategori}</span></td>
       <td><span class="badge ${t.jenis==='Pemasukan'?'green':'red'}">${t.jenis}</span></td>
@@ -1419,7 +1423,7 @@ function downloadCSV(filename, rows) {
 function exportCSV() {
   if(!data.transaksi.length){alert('Belum ada data!');return;}
   const rows=[['No','Waktu','Tanggal','Deskripsi','Kategori','Jenis','Nominal','Pelanggan','Catatan','No Nota']];
-  [...data.transaksi].sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)).forEach((t,i)=>rows.push([i+1,fmtDatetime(t.timestamp)||'-',fmtDate(t.date),t.desc,t.kategori,t.jenis,t.nominal,t.customer||'',t.note||'',t.noNota||'']));
+  [...data.transaksi].sort((a,b)=>{const ta=a.timestamp||new Date(a.date).getTime();const tb=b.timestamp||new Date(b.date).getTime();return tb-ta;}).forEach((t,i)=>rows.push([i+1,fmtDatetime(t.timestamp)||'-',fmtDate(t.date),t.desc,t.kategori,t.jenis,t.nominal,t.customer||'',t.note||'',t.noNota||'']));
   downloadCSV('AksaCell_Transaksi_'+today()+'.csv',rows);
 }
 
@@ -1446,7 +1450,7 @@ function exportLaporanCSV() {
   if(!list.length){alert('Tidak ada data!');return;}
   const totalMasuk=list.filter(t=>t.jenis==='Pemasukan').reduce((s,t)=>s+t.nominal,0);
   const totalKeluar=list.filter(t=>t.jenis==='Pengeluaran').reduce((s,t)=>s+t.nominal,0);
-  const rows=[['=== LAPORAN KEUANGAN AKSA CELL ==='],['Periode',currentPeriod],['Tanggal Export',new Date().toLocaleDateString('id-ID')],[''],['RINGKASAN'],['Total Pemasukan',totalMasuk],['Total Pengeluaran',totalKeluar],['Laba Bersih',totalMasuk-totalKeluar],['Jumlah Transaksi',list.length],[''],['DETAIL TRANSAKSI'],['No','Waktu','Deskripsi','Kategori','Jenis','Nominal','Pelanggan'],...[...list].sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)).map((t,i)=>[i+1,fmtDatetime(t.timestamp)||fmtDate(t.date),t.desc,t.kategori,t.jenis,t.nominal,t.customer||''])];
+  const rows=[['=== LAPORAN KEUANGAN AKSA CELL ==='],['Periode',currentPeriod],['Tanggal Export',new Date().toLocaleDateString('id-ID')],[''],['RINGKASAN'],['Total Pemasukan',totalMasuk],['Total Pengeluaran',totalKeluar],['Laba Bersih',totalMasuk-totalKeluar],['Jumlah Transaksi',list.length],[''],['DETAIL TRANSAKSI'],['No','Waktu','Deskripsi','Kategori','Jenis','Nominal','Pelanggan'],...[...list].sort((a,b)=>{const ta=a.timestamp||new Date(a.date).getTime();const tb=b.timestamp||new Date(b.date).getTime();return tb-ta;}).map((t,i)=>[i+1,fmtDatetime(t.timestamp)||fmtDate(t.date),t.desc,t.kategori,t.jenis,t.nominal,t.customer||''])];
   downloadCSV(`AksaCell_Laporan_${currentPeriod}_${today()}.csv`,rows);
 }
 
