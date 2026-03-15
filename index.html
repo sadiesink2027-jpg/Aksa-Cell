@@ -260,9 +260,16 @@
       </select>
       <select id="trx-filter-cat" onchange="filterTrx()" style="max-width:150px;">
         <option value="">Semua Kategori</option>
-        <option>Pulsa</option><option>Paket Internet</option><option>Voucher Internet</option>
-        <option>Aksesoris HP</option><option>Jasa Service</option><option>E-Wallet</option>
-        <option>Operasional</option><option>Pembelian Stok</option><option>Lainnya</option>
+        <optgroup label="── Pemasukan ──">
+          <option>Pulsa</option><option>Paket Internet</option><option>Voucher Internet</option>
+          <option>Aksesoris HP</option><option>Jasa Service</option><option>E-Wallet</option>
+          <option>Transfer Bank</option><option>Tambah Modal</option>
+        </optgroup>
+        <optgroup label="── Pengeluaran ──">
+          <option>Operasional</option><option>Pembelian Stok</option>
+          <option>Prive Owner</option><option>Koreksi/Kesalahan</option>
+        </optgroup>
+        <option>Lainnya</option>
       </select>
       <button class="btn btn-export" onclick="exportCSV()">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -391,14 +398,22 @@
     <div class="form-grid">
       <div class="form-row"><label>Kategori</label>
         <select id="f-trx-cat" onchange="onKategoriChange()">
-          <option>Pulsa</option>
-          <option>Paket Internet</option>
-          <option>Voucher Internet</option>
-          <option>Aksesoris HP</option>
-          <option>Jasa Service</option>
-          <option>E-Wallet</option>
-          <option>Operasional</option>
-          <option>Pembelian Stok</option>
+          <optgroup label="── Pemasukan ──">
+            <option>Pulsa</option>
+            <option>Paket Internet</option>
+            <option>Voucher Internet</option>
+            <option>Aksesoris HP</option>
+            <option>Jasa Service</option>
+            <option>E-Wallet</option>
+            <option>Transfer Bank</option>
+            <option>Tambah Modal</option>
+          </optgroup>
+          <optgroup label="── Pengeluaran ──">
+            <option>Operasional</option>
+            <option>Pembelian Stok</option>
+            <option>Prive Owner</option>
+            <option>Koreksi/Kesalahan</option>
+          </optgroup>
           <option>Lainnya</option>
         </select>
       </div>
